@@ -1,10 +1,12 @@
 package com.example.first.data.mapper
 
-import com.example.first.data.dto.AppDto
+import com.example.first.data.dto.CatalogAppDto
 import com.example.first.domain.model.App
 
-fun AppDto.toDomain(): App = App(
-        name = this.name,
-        description = this.description,
-        category = this.category,
-        iconName = this.iconName)
+fun App.toDto(id: String = ""): CatalogAppDto = CatalogAppDto(
+        id = id,
+        name = name,
+        description = description,
+        category = category,
+        iconUrl = iconName
+)

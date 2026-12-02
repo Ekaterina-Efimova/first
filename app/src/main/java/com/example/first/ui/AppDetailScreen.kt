@@ -1,5 +1,6 @@
 package com.example.first.ui
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,17 +10,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.first.domain.model.AppDetails
 import com.example.first.domain.model.Category
 import com.example.first.domain.model.InstallState
 import kotlin.math.roundToInt
@@ -50,6 +55,7 @@ fun AppDetailScreen(
                 app = s.app,
                 installState = s.installState,
                 onBack = { navController.popBackStack() },
+                onToggleWishlist = { viewModel.toggleWishlist() },
                 onInstallClick = { viewModel.onInstallClick() }
             )
         }
@@ -58,31 +64,59 @@ fun AppDetailScreen(
 
 @Composable
 private fun AppDetailContent(
-    app: com.example.first.domain.model.AppDetails,
+    app: AppDetails,
     installState: InstallState,
     onBack: () -> Unit,
+    onToggleWishlist: () -> Unit,
     onInstallClick: () -> Unit
 ) {
     var descriptionCollapsed by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
+        // ===== Тулбар: Back | Wishlist | Share =====
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth().padding(8.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад",
-                    tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack, "Назад",
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
-            IconButton(onClick = { }) {
-                Icon(Icons.Default.Share, "Поделиться",
-                    tint = MaterialTheme.colorScheme.primary)
+
+            Row {
+                IconButton(onClick = onToggleWishlist) {
+                    Icon(
+                        imageVector = if (app.isInWishlist) Icons.Filled.Favorite
+                        else Icons.Outlined.FavoriteBorder,
+                        contentDescription = "Wishlist",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "Смотри ${app.name} — ${app.developer}")
+                    }
+                    context.startActivity(Intent.createChooser(intent, "Поделиться"))
+                }) {
+                    Icon(
+                        Icons.Default.Share, "Поделиться",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
+        // ===== /Тулбар =====
 
         Spacer(Modifier.height(8.dp))
 
@@ -123,9 +157,7 @@ private fun AppDetailContent(
         }
 
         Spacer(Modifier.height(16.dp))
-
         InstallButton(installState = installState, onInstallClick = onInstallClick)
-
         Spacer(Modifier.height(16.dp))
 
         Text("Скриншоты", modifier = Modifier.padding(horizontal = 16.dp))

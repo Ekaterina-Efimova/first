@@ -1,7 +1,9 @@
 package com.example.first.di
 
 import com.example.first.data.api.AppsApi
+import com.example.first.data.repository.AppDetailsRepositoryImpl
 import com.example.first.data.repository.AppsRepositoryImpl
+import com.example.first.domain.repository.AppDetailsRepository
 import com.example.first.domain.repository.AppsRepository
 import dagger.Binds
 import dagger.Module
@@ -52,4 +54,10 @@ abstract class AppModule {
             return retrofit.create(AppsApi::class.java)
         }
     }
+
+    @Binds
+    @Singleton
+    abstract fun bindAppDetailsRepository(
+        impl: AppDetailsRepositoryImpl
+    ): AppDetailsRepository
 }

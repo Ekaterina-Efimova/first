@@ -79,4 +79,8 @@ dependencies {
     testImplementation("com.google.truth:truth:1.4.4")
 
     testImplementation("app.cash.turbine:turbine:1.1.0")
+
+    implementation("androidx.room:room-runtime:2.7.0")
+    implementation("androidx.room:room-ktx:2.7.0")
+    ksp("androidx.room:room-compiler:2.7.0")
 }
